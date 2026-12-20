@@ -95,7 +95,7 @@ jobs:
             wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
             unzip Skia-Linux-Release-x64.zip -d skia
           fi
-       - name: Provide unzip shim for get-ninja on Windows
+      - name: Provide unzip shim for get-ninja on Windows
         if: runner.os == 'Windows'
         shell: bash
         run: |
