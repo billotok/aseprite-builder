@@ -95,6 +95,27 @@ jobs:
             wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
             unzip Skia-Linux-Release-x64.zip -d skia
           fi
+       - name: Provide unzip shim for get-ninja on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/unzip" << 'EOF'
+          #!/usr/bin/env bash
+          # Shim: Windows runner no longer ships unzip; forward to 7z.
+          zipfile=""
+          destdir="."
+          while [[ $# -gt 0 ]]; do
+            case "$1" in
+              -d) destdir="$2"; shift 2 ;;
+              -q|-o|-y) shift ;;
+              *) zipfile="$1"; shift ;;
+            esac
+          done
+          7z x -y -o"$destdir" "$zipfile"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/unzip"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - uses: aseprite/get-ninja@main
       - uses: ilammy/msvc-dev-cmd@v1.13.0
         if: runner.os == 'Windows'
